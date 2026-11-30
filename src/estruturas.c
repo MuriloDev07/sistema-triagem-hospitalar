@@ -1,1 +1,34 @@
+#include <string.h>
 #include "../include/estruturas.h"
+
+static int ids[MAX_PACIENTES], total_pacientes = 0, proximo_id = 1;
+static char nomes[MAX_PACIENTES][TAM_NOME], docs[MAX_PACIENTES][TAM_DOC];
+static int idades[MAX_PACIENTES], niveis_riscos[MAX_PACIENTES], statuses[MAX_PACIENTES];
+
+int triagem_cadastrar (const char nome[], int idade, const char doc[], int nivel_risco) {
+    if (total_pacientes == MAX_PACIENTES) {
+        return -1;
+    }
+
+    int resultado = paciente_validar_dados(nome, idade, nivel_risco);
+    if (resultado == 0) {
+        return -1;
+    }
+
+    ids[total_pacientes] = proximo_id;
+    idades[total_pacientes] = idade;
+    niveis_riscos[total_pacientes] = nivel_risco;
+    statuses[total_pacientes] = STATUS_AGUARDANDO;
+    
+    strncpy(nomes[total_pacientes], nome, TAM_NOME - 1);
+    nomes[total_pacientes][TAM_NOME - 1] = '\0';
+
+    strncpy(docs[total_pacientes], doc, TAM_DOC - 1);
+    docs[total_pacientes][TAM_DOC - 1] = '\0';
+
+    int id_gerado = proximo_id;
+    proximo_id++;
+    total_pacientes++;
+    
+    return id_gerado;
+}
