@@ -32,3 +32,22 @@ int triagem_cadastrar (const char nome[], int idade, const char doc[], int nivel
     
     return id_gerado;
 }
+
+int triagem_chamar_proximo(void) {
+    int indice_vencedor = -1;
+    
+    for (int i = 0; i < total_pacientes; i++) {
+        if (statuses[i] == STATUS_AGUARDANDO) {
+            if (indice_vencedor == -1 || niveis_riscos[i] < niveis_riscos[indice_vencedor]) {
+                indice_vencedor = i;
+            }
+        }
+    }
+    if (indice_vencedor == -1) {
+        return -1;
+    }
+    else {
+        statuses[indice_vencedor] = STATUS_EM_ATENDIMENTO;
+        return ids[indice_vencedor];
+    }
+}
