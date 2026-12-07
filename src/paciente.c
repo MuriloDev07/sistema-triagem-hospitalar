@@ -62,6 +62,6 @@ void paciente_exibir_resumo (int id, const char nome[], int idade, const char do
     printf("Nome: %s\n", nome);
     printf("Idade: %d\n", idade);
     printf("Documento: %s\n", doc);
-    printf("Risco: %d\n", texto_risco);
+    printf("Risco: %s\n", texto_risco);
     printf("Status: %s\n", texto_status);
 }
