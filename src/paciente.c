@@ -1,10 +1,18 @@
 #include "../include/paciente.h"
 #include <stdio.h>
 
-int paciente_validar_dados (const char nome[], int idade, int nivel_risco)
+int paciente_validar_dados (const char nome[], int idade, TipoDocumento tipo_doc, const char doc[], NivelRisco risco)
 {
     // Nome não pode ser nulo nem vazio
     if (nome == NULL || nome[0] == '\0') {
+        return 0;
+    }
+
+    if (doc == NULL || doc[0] == '\0') {
+        return 0;
+    }
+
+    if (tipo_doc != DOC_CPF && tipo_doc != DOC_SUS) {
         return 0;
     }
 
@@ -14,7 +22,7 @@ int paciente_validar_dados (const char nome[], int idade, int nivel_risco)
     }
 
     // Nível de risco entre RISCO_VERMELHO (1) e RISCO_AZUL (4)
-    if (nivel_risco < RISCO_VERMELHO || nivel_risco > RISCO_AZUL) {
+    if (risco < RISCO_VERMELHO || risco > RISCO_AZUL) {
         return 0;
     }
 
@@ -22,26 +30,27 @@ int paciente_validar_dados (const char nome[], int idade, int nivel_risco)
 }
 
 
-void paciente_exibir_resumo (int id, const char nome[], int idade, const char doc[], int risco, int status)
+void paciente_exibir_resumo (const Paciente *paciente)
 {
-    if (nome == NULL || doc == NULL) {
-        return;
-    }
+    if (paciente == NULL) { return; }
+
+    const char *rotulo_doc = (paciente->tipo_doc == DOC_SUS) ? "Cartão SUS" : "CPF";
+    const char *valor_doc = (paciente->tipo_doc == DOC_SUS) ? paciente->doc.cartao_sus : paciente->doc.cpf;
 
     const char *texto_risco;
     const char *texto_status;
 
     // Descrição em texto do risco
-    if (risco == RISCO_VERMELHO) {
+    if (paciente->risco == RISCO_VERMELHO) {
         texto_risco = "Vermelho";
     }
-    else if (risco == RISCO_AMARELO) {
+    else if (paciente->risco == RISCO_AMARELO) {
         texto_risco = "Amarelo";
     }
-    else if (risco == RISCO_VERDE) {
+    else if (paciente->risco == RISCO_VERDE) {
         texto_risco = "Verde";
     }
-    else if (risco == RISCO_AZUL) {
+    else if (paciente->risco == RISCO_AZUL) {
         texto_risco = "Azul";
     }
     else {
@@ -49,23 +58,24 @@ void paciente_exibir_resumo (int id, const char nome[], int idade, const char do
     }
 
     // Descrição em texto do status
-    if (status == STATUS_AGUARDANDO) {
+    if (paciente->status == STATUS_AGUARDANDO) {
         texto_status = "Aguardando";
     }
-    else if (status == STATUS_EM_ATENDIMENTO) {
+    else if (paciente->status == STATUS_EM_ATENDIMENTO) {
         texto_status = "Em atendimento";
     }
-    else if (status == STATUS_ATENDIDO) {
+    else if (paciente->status == STATUS_ATENDIDO) {
         texto_status = "Atendido";
     }
     else {
         texto_status = "Desconhecido";
     }
 
-    printf("ID: %d\n", id);
-    printf("Nome: %s\n", nome);
-    printf("Idade: %d\n", idade);
-    printf("Documento: %s\n", doc);
+    printf("ID: %d\n", paciente->id);
+    printf("Nome: %s\n", paciente->nome);
+    printf("Idade: %d\n", paciente->idade);
+    printf("Tipo do Documento: %s\n", rotulo_doc);
+    printf("Documento: %s\n", valor_doc);
     printf("Risco: %s\n", texto_risco);
     printf("Status: %s\n", texto_status);
     printf("------------------------\n");

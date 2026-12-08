@@ -38,10 +38,10 @@ typedef struct {
     StatusPaciente status;
 } Paciente;
 
-// Valida se os dados básicos antes do cadastro são aceitáveis
-int paciente_validar_dados(const char nome[], int idade, int nivel_risco);
+// Valida dados básicos e formato do documento (CPF ou Cartão SUS)
+int paciente_validar_dados(const char nome[], int idade, TipoDocumento tipo_doc, const char doc[], NivelRisco risco);
 
-// Exibe os dados formatados de um único paciente no terminal
-void paciente_exibir_resumo(int id, const char nome[], int idade, const char doc[], int risco, int status);
+// Exibe os dados formatados diretamente a partir da struct Paciente
+void paciente_exibir_resumo(const Paciente *paciente);
 
 #endif
