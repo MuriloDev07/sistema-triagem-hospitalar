@@ -58,20 +58,15 @@ int triagem_chamar_proximo (void) {
 }
 
 int triagem_finalizar_atendimento (int id){
-    for (int i = 0; i < total_pacientes ;i++){
-        if (ids[i] == id){
-            if(statuses[i] == STATUS_EM_ATENDIMENTO){
-                statuses[i] = STATUS_ATENDIDO;
-                return 1;
-            }
-        }
-        return -1;
-    }
-}
+    int resultado = -1;
+    int indice = triagem_buscar_por_id(id);
 
-int triagem_buscar_por_id (int id) {
-    (void) id;
-    return -1; // Temporário apenas para subir o esqueleto da função
+    if (indice != -1 && statuses[indice] == STATUS_EM_ATENDIMENTO) {
+        statuses[indice] = STATUS_ATENDIDO;
+        resultado = 1;
+    }
+    
+    return resultado;
 }
 
 int triagem_buscar_por_id (int id) {
