@@ -1,5 +1,5 @@
 #include "../include/paciente.h"
-#include <stdio.h> // Necessário para dar os prints de 'paciente_exibir_resumo'
+#include <stdio.h>
 
 int paciente_validar_dados (const char nome[], int idade, int nivel_risco)
 {
@@ -18,12 +18,16 @@ int paciente_validar_dados (const char nome[], int idade, int nivel_risco)
         return 0;
     }
 
-    return 1; // Todos os dados acima são válidos
+    return 1;
 }
 
 
 void paciente_exibir_resumo (int id, const char nome[], int idade, const char doc[], int risco, int status)
 {
+    if (nome == NULL || doc == NULL) {
+        return;
+    }
+
     const char *texto_risco;
     const char *texto_status;
 
@@ -64,4 +68,5 @@ void paciente_exibir_resumo (int id, const char nome[], int idade, const char do
     printf("Documento: %s\n", doc);
     printf("Risco: %s\n", texto_risco);
     printf("Status: %s\n", texto_status);
+    printf("------------------------\n");
 }
