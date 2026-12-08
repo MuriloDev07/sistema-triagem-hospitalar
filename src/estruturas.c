@@ -74,8 +74,23 @@ int triagem_buscar_por_id (int id) {
     return -1; // Temporário apenas para subir o esqueleto da função
 }
 
-void triagem_listar_todos (void) {
+int triagem_buscar_por_id (int id) {
+    int indice_encontrado = -1;
+    for (int i = 0; i < total_pacientes; i++) {
+        if (ids[i] == id) {
+            indice_encontrado = i;
+        }
+    }
+    if (indice_encontrado == -1) {
+        return -1;
+    }
+    return indice_encontrado;
+}
 
+void triagem_listar_todos (void) {
+    for (int i = 0; i < total_pacientes; i++) {
+        paciente_exibir_resumo (ids[i], nomes[i], idades[i], docs[i], niveis_riscos[i], statuses[i]);
+    }
 }
 
 int triagem_total_aguardando (void) {
