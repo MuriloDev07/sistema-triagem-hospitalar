@@ -57,9 +57,16 @@ int triagem_chamar_proximo (void) {
     }
 }
 
-int triagem_finalizar_atendimento (int id) {
-    (void) id;
-    return -1; // Temporário apenas para subir o esqueleto da função
+int triagem_finalizar_atendimento (int id){
+    int resultado = -1;
+    int indice = triagem_buscar_por_id(id);
+
+    if (indice != -1 && statuses[indice] == STATUS_EM_ATENDIMENTO) {
+        statuses[indice] = STATUS_ATENDIDO;
+        resultado = 1;
+    }
+    
+    return resultado;
 }
 
 int triagem_buscar_por_id (int id) {
@@ -82,5 +89,11 @@ void triagem_listar_todos (void) {
 }
 
 int triagem_total_aguardando (void) {
-    return 0; // Temporário apenas para subir o esqueleto da função
+    int contador = 0;
+    for (int i = 0; i < total_pacientes; i++){
+        if (statuses[i] == STATUS_AGUARDANDO){
+            contador++;
+        }
+    }
+    return contador;
 }
