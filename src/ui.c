@@ -33,17 +33,37 @@ sintoma sintomas[] = {
 };
 int sintoma_foi_encontrado = 0; /*igualei a 0 pela questão de controle, com 0 sendo falso, e com 1(verdadeiro) quando ele achar um sintoma válido*/
 int numero_de_sintomas = sizeof(sintomas) / sizeof(sintomas[0]); /*isso aq é pra saber quantos sintomas tem para o for percorrer depois*/
-int menor_gravidade = 4;
+int menor_gravidade = 5; /* 5 pq ainda nao tem nada, e vai de 1 a 4*/
 char ocorrencias[30];
 while(1){
-    printf("Digite o(s) sintoma(s): ");
-    fgets(ocorrencias , sizeof(ocorrencias),stdin); 
+    printf("Digite o(s) sintoma(s) (ENTER encerra): ");
+    if (fgets(ocorrencias, sizeof(ocorrencias), stdin) == NULL) {
+    return 0;
+}
 
     ocorrencias[strcspn(ocorrencias, "\n")] = '\0'; /* quebra de linha vira o fim de uma string e isso a seguir vai servir pra fechar o while*/
 
-    if(strlen(ocorrencias) == 0){
-        break; /*espero que kézia não veja isso*/
+   if (strlen(ocorrencias) == 0) {
+
+    if (sintoma_foi_encontrado) {
+        break;
     }
+
+    char resposta;
+
+    printf("Nenhuma ocorrencia valida. Tentar novamente [s/n]: ");
+    scanf(" %c", &resposta);
+    ui_limpar_buffer();
+
+    if (resposta == 's' || resposta == 'S') {
+        sintoma_foi_encontrado = 0;
+        menor_gravidade = 5;
+        continue;
+    }
+
+    return 0;
+}
+
     int sintomas_encontrados = 0;
     for(int  i = 0; i < numero_de_sintomas; i++){
         if (strcmp(ocorrencias, sintomas[i].ocorrencias) == 0) {
@@ -64,22 +84,14 @@ while(1){
         if (sintomas_encontrados == 0){
             printf("A ocorrencia nao foi encontrada \n");
         }
-        if (ocorrencias[0] == '\0') {
-            char resposta;
-        if (sintoma_foi_encontrado) {
-            break;                      /* tem sintomas, pode encerrar */
-        }
-        printf("Nenhuma ocorrencia valida. Tentar novamente [s/n]: ");
-        fgets(resposta, sizeof(resposta), stdin);
-        if (resposta == 's' || resposta == 'S') {
-            continue;                   /* volta ao laco de sintomas */
-        }
-        return 0;                       /* desistiu */
-        }
+                        /* desistiu */
+        
             
             
-        return menor_gravidade;
+        
         }
+        return sintoma_foi_encontrado ? menor_gravidade : 0; /*essa pouca vergonha é tipo um mini if else, entao se o sintoma foi encontrado 
+        e verdadeiro ent ele retorna a menor gravidade caso nao ele retorna 0*/
     }
         
         
@@ -122,11 +134,14 @@ int ui_exibir_menu(void) {
     printf("----------------------------------------\n");
     printf("Escolha uma opcao: ");
 
-    if (scanf("%d", &opcao) == EOF) {
+    int leitura = scanf("%d", &opcao);
+
+
+    if (leitura == EOF) {
         return 0; // Fim da entrada: encerra o programa de forma limpa
     }
 
-    if (scanf("%d", &opcao) != 1) {
+    if (leitura != 1) {
         opcao = -1; // Entrada invalida: exibe "Opcao invalida!" e continua
     }
 
@@ -141,6 +156,7 @@ void ui_fluxo_novo_cadastro (void) {
     int idade = -1;
     int nivel_risco = 0;
 
+do{
     printf("\n--- Novo Cadastro de Paciente ---\n");
 
     printf("Nome completo: ");
@@ -151,14 +167,26 @@ void ui_fluxo_novo_cadastro (void) {
         } else {
             ui_limpar_buffer();
         }
+        if (nome[0] == '\0') {
+            printf("Nome invalido: nao pode ficar vazio\n");
+         }
     }
-
+}
+while(nome[0] == '\0');
+    
+do{
     printf("Idade do paciente:  ");
     if (scanf("%d", &idade) != 1) {
         idade = -1;
     }
     ui_limpar_buffer();
+    if (idade < 0 || idade > 130){
+        printf("Idade invalida\n");
+      }
+    }
+while (idade < 0 || idade > 130);
 
+do{
     printf("Documento (CPF ou Cartao SUS): ");
     if (fgets(doc, sizeof(doc), stdin) != NULL) {
         size_t pos = strcspn(doc, "\n");
@@ -167,11 +195,22 @@ void ui_fluxo_novo_cadastro (void) {
         } else {
             ui_limpar_buffer();
         }
+        if (doc[0] == '\0') {
+            printf("Documento invalido: nao pode ficar vazio\n");
     }
+}
+}
+while(doc[0] == '\0');
 
+   
+    printf("Analisando o risco do paciente");
     printf("Nivel de Risco (1-Vermelho, 2-Amarelo, 3-Verde, 4-Azul)\n");
     nivel_risco = urgencia();
     printf("Valor do nivel de Risco: %d ", nivel_risco);
+    if (nivel_risco == 0) {
+    printf("Cadastro cancelado.\n");
+    return;
+}
     
 
     int id_gerado = triagem_cadastrar(nome, idade, doc, nivel_risco); /* em estruturas*/
