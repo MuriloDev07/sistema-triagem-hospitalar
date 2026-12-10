@@ -1,5 +1,6 @@
 #include <string.h>
 #include "../include/estruturas.h"
+#include "../include/arquivo.h"
 
 static Paciente pacientes[MAX_PACIENTES];
 static int total_pacientes = 0, proximo_id = 1;
@@ -109,11 +110,27 @@ int triagem_total_cadastrados(void) {
 }
 
 int triagem_salvar_estado(const char caminho[]) {
-    (void) caminho;
-    return -1;
+    if (caminho == NULL || caminho[0] == '\0') {
+        return 0;
+    }
+    return arquivo_salvar_dados(caminho, pacientes, total_pacientes, proximo_id);
 }
 
 int triagem_carregar_estado(const char caminho[]) {
-    (void) caminho;
-    return -1;
+    if (caminho == NULL || caminho[0] == '\0') {
+        return 0;
+    }
+    
+    int resultado = arquivo_carregar_dados(caminho, pacientes, &total_pacientes, &proximo_id);
+
+    if (resultado != 1) {
+        triagem_inicializar();
+        return 0;
+    }    
+    if (total_pacientes < 0 || total_pacientes > MAX_PACIENTES || proximo_id < 1) {
+        triagem_inicializar();
+        return 0;
+    }
+
+    return 1;
 }
