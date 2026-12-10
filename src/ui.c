@@ -4,40 +4,105 @@
 #include "../include/estruturas.h"
 #include "../include/paciente.h"
 
-void ui_limparbuffer(void){
-    int come_come;
-    while((come_come = getchar()) != '\n' && come_come != EOF){
-/* esse treco serve pra limpar as sujeiras antes de escanear, com essa variável come come assumindo esse valor e ele não ocupar espaço 
-no buffer e não dar problema na hora de ler os inputs*/
+void ui_limpar_buffer(void) {
+    int lixeiro;
+    while ((lixeiro = getchar()) != '\n' && lixeiro != EOF) {
+        // Consome caracteres residuais até a quebra de linha ou fim de arquivo
+    }
+    }
+
+void problemas(void);
+
+int ui_exibir_menu(void) {
+    int opcao = -1;
+
+    printf("\n========================================\n");
+    printf("     SISTEMA DE TRIAGEM HOSPITALAR      \n");
+    printf("========================================\n");
+    printf("[1] Cadastrar novo paciente\n");
+    printf("[2] Chamar proximo paciente (Prioridade)\n");
+    printf("[3] Finalizar atendimento por ID\n");
+    printf("[4] Listar todos os pacientes\n");
+    printf("[5] Buscar paciente por ID\n");
+    printf("[6] Consultar total aguardando na fila\n");
+    printf("[0] Sair do sistema\n");
+    printf("----------------------------------------\n");
+    printf("Escolha uma opcao: ");
+
+    if (scanf("%d", &opcao) != 1) {
+        opcao = -1;
+    }
+
+    ui_limpar_buffer();
+
+    return opcao;
+}
+
+void ui_fluxo_novo_cadastro(void) {
+    char nome[TAM_NOME]; /*esses dois tam tão no define*/
+    char doc[TAM_DOC];
+    int idade = -1;
+    int nivel_risco = 0;
+
+    printf("\n--- Novo Cadastro de Paciente ---\n");
+
+    printf("Nome completo: ");
+    if (fgets(nome, sizeof(nome), stdin) != NULL) {
+        size_t pos = strcspn(nome, "\n");  /*conta quantos caracteres aparecem antes doq tu quer (nesse caso a quebra de linha0*/
+        if (nome[pos] == '\n') {
+            nome[pos] = '\0';
+        } else {
+            ui_limpar_buffer();
+        }
+    }
+
+    printf("Idade do paciente:  ");
+    if (scanf("%d", &idade) != 1) {
+        idade = -1;
+    }
+    ui_limpar_buffer();
+
+    printf("Documento (CPF ou Cartao SUS): ");
+    if (fgets(doc, sizeof(doc), stdin) != NULL) {
+        size_t pos = strcspn(doc, "\n");
+        if (doc[pos] == '\n') {    /* muito curioso os documentos terem a mesma "complexidade" de um nome*/
+            doc[pos] = '\0';
+        } else {
+            ui_limpar_buffer();
+        }
+    }
+
+    printf("Nivel de Risco (1-Vermelho, 2-Amarelo, 3-Verde, 4-Azul): ");
+    if (scanf("%d", &nivel_risco) != 1) {
+        nivel_risco = 0;
+    }
+    ui_limpar_buffer();
+
+    int id_gerado = triagem_cadastrar(nome, idade, doc, nivel_risco); /* em estruturas*/
+    if (id_gerado != -1) {
+        printf("Paciente cadastrado com sucesso! ID gerado: %d\n", id_gerado);
+    } else {
+
+        printf("Erro: dados invalidos ou capacidade maxima (%d) atingida.\n", MAX_PACIENTES);
     }
 }
 
-void menu(void){
-int idade;
-char doc[100];
-char nome[100];
-char continuar;
+void ui_fluxo_buscar_paciente(void) {
+    int id = -1;
 
-printf("Seja Bem-vindo\n");
-printf("Deseja realizar um cadastro [s/n] ?");
-scanf("%c" , &continuar );
-    
-ui_limpar_buffer();
-
-if (continuar == 's' || continuar == 'S') {
-    printf("Qual o nome do paciente ? \n");
-    fgets(nome , sizeof(nome), stdin);
-    /*stdin serve pra especificar que a entrada vem pelo teclado, sizeof(nome) é pro tamanho da leitura equivaler ao limite dele*/
-    nome[strcspn(nome, "\n")] = '\0';
-    /*isso funciona pra limpar a sujeira no fgets*/
-    printf("Qual a idade do paciente ?");
-    scanf("%d" , &idade);
-    ui_limparbuffer();
-    printf("CPF: ");
-    fgets(doc ,sizeof(doc), stdin);
-    doc[strcspn(doc, "\n")] = '\0';
-    /*strcspn é uma função da <string.h> que conta quantos caracteres do começo de um texto*/
+    printf("\n--- Buscar Paciente por ID ---\n");
+    printf("Informe o ID do paciente: ");
+    if (scanf("%d", &id) != 1) {
+        id = -1;
     }
+    ui_limpar_buffer();
 
+    int indice = triagem_buscar_por_id(id);
+    if (indice != -1) {
+        printf("Paciente encontrado! Posicao interna no registro: %d (ID: %d).\n", indice + 1, id);
+    } else {
+        printf("Paciente com ID %d nao encontrado.\n", id);
+    }
 }
+
 
