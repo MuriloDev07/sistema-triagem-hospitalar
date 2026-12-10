@@ -13,7 +13,7 @@ void ui_limpar_buffer (void) {
 
 int ui_exibir_menu_principal (void) {
     int opcao = -1;
-
+    
     printf("\n========================================\n");
     printf("     SISTEMA DE TRIAGEM HOSPITALAR      \n");
     printf("========================================\n");
@@ -26,12 +26,13 @@ int ui_exibir_menu_principal (void) {
     printf("[0] Sair do sistema\n");
     printf("----------------------------------------\n");
     printf("Escolha uma opcao: ");
-
-    if (scanf("%d", &opcao) == EOF) {
+    
+    int resultado = scanf("%d", &opcao);
+    if (resultado == EOF) {
         return 0; // Fim da entrada: encerra o programa de forma limpa
     }
 
-    if (scanf("%d", &opcao) != 1) {
+    if (resultado != 1) {
         opcao = -1; // Entrada invalida: exibe "Opcao invalida!" e continua
     }
 
