@@ -44,4 +44,12 @@ int paciente_validar_dados(const char nome[], int idade, TipoDocumento tipo_doc,
 // Exibe os dados formatados diretamente a partir da struct Paciente
 void paciente_exibir_resumo(const Paciente *paciente);
 
+NivelRisco paciente_avaliar_sintoma(const char sintoma[], int *encontrado);
+
+NivelRisco paciente_mais_grave(NivelRisco atual, NivelRisco novo);
+
+int paciente_total_sintomas_conhecidos(void);
+
+const char *paciente_obter_nome_sintoma(int indice);
+
 #endif
