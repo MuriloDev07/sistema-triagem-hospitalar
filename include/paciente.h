@@ -5,21 +5,43 @@
 #define TAM_NOME 100
 #define TAM_DOC 20
 
-// Níveis de prioridade da triagem (Manchester simplificado)
-#define RISCO_VERMELHO 1 // Emergência
-#define RISCO_AMARELO  2 // Urgente
-#define RISCO_VERDE    3 // Pouco urgente
-#define RISCO_AZUL     4 // Não urgente
+typedef enum {
+    RISCO_VERMELHO = 1,
+    RISCO_AMARELO = 2,
+    RISCO_VERDE = 3,
+    RISCO_AZUL = 4
+} NivelRisco;
 
-// Status do paciente no fluxo
-#define STATUS_AGUARDANDO     0
-#define STATUS_EM_ATENDIMENTO 1
-#define STATUS_ATENDIDO       2
+typedef enum {
+    STATUS_AGUARDANDO = 0,
+    STATUS_EM_ATENDIMENTO = 1,
+    STATUS_ATENDIDO = 2
+} StatusPaciente;
 
-// Valida se os dados básicos antes do cadastro são aceitáveis
-int paciente_validar_dados(const char nome[], int idade, int nivel_risco);
+typedef enum {
+    DOC_CPF = 1,
+    DOC_SUS = 2
+} TipoDocumento;
 
-// Exibe os dados formatados de um único paciente no terminal
-void paciente_exibir_resumo(int id, const char nome[], int idade, const char doc[], int risco, int status);
+typedef union {
+    char cpf[15];        // Ex: 000.000.000-00 ou 11 digitos
+    char cartao_sus[20]; // Ex: 15 digitos do CNS
+} DocumentoPaciente;
+
+typedef struct {
+    int id;
+    char nome[TAM_NOME];
+    int idade;
+    TipoDocumento tipo_doc;
+    DocumentoPaciente doc;
+    NivelRisco risco;
+    StatusPaciente status;
+} Paciente;
+
+// Valida dados básicos e formato do documento (CPF ou Cartão SUS)
+int paciente_validar_dados(const char nome[], int idade, TipoDocumento tipo_doc, const char doc[], NivelRisco risco);
+
+// Exibe os dados formatados diretamente a partir da struct Paciente
+void paciente_exibir_resumo(const Paciente *paciente);
 
 #endif
