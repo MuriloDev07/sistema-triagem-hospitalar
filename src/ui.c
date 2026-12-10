@@ -4,16 +4,14 @@
 #include "../include/estruturas.h"
 #include "../include/paciente.h"
 
-void ui_limpar_buffer(void) {
+void ui_limpar_buffer (void) {
     int lixeiro;
     while ((lixeiro = getchar()) != '\n' && lixeiro != EOF) {
         // Consome caracteres residuais até a quebra de linha ou fim de arquivo
     }
     }
 
-void problemas(void);
-
-int ui_exibir_menu(void) {
+int ui_exibir_menu_principal (void) {
     int opcao = -1;
 
     printf("\n========================================\n");
@@ -38,7 +36,7 @@ int ui_exibir_menu(void) {
     return opcao;
 }
 
-void ui_fluxo_novo_cadastro(void) {
+void ui_fluxo_novo_cadastro (void) {
     char nome[TAM_NOME]; /*esses dois tam tão no define*/
     char doc[TAM_DOC];
     int idade = -1;
@@ -87,7 +85,7 @@ void ui_fluxo_novo_cadastro(void) {
     }
 }
 
-void ui_fluxo_buscar_paciente(void) {
+void ui_fluxo_buscar_paciente (void) {
     int id = -1;
 
     printf("\n--- Buscar Paciente por ID ---\n");
@@ -104,5 +102,3 @@ void ui_fluxo_buscar_paciente(void) {
         printf("Paciente com ID %d nao encontrado.\n", id);
     }
 }
-
-
