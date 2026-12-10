@@ -7,11 +7,104 @@
 void ui_limpar_buffer(void) {
     int lixeiro;
     while ((lixeiro = getchar()) != '\n' && lixeiro != EOF) {
-        // Consome caracteres residuais até a quebra de linha ou fim de arquivo
+        /*o lixeiro serve pra "comer" o lixo que estiver no buffer, evitnado problemas de leitura*/
     }
     }
 
-void problemas(void);
+
+
+int verificar_risco(void){
+
+    typedef struct{
+    char ocorrencias[30];
+    int peso;
+    } sintoma;
+
+sintoma sintomas[] = {
+    {"febre", 2},
+    {"tosse", 4},
+    {"nausea", 3},
+    {"tontura", 2},
+    {"fraqueza", 3},
+    {"escoriacoes", 3},
+    {"acidentes", 2},
+    {"lesoes leves", 3},
+    {"lesoes graves", 1}
+};
+int sintoma_foi_encontrado = 0; /*igualei a 0 pela questão de controle, com 0 sendo falso, e com 1(verdadeiro) quando ele achar um sintoma válido*/
+int numero_de_sintomas = sizeof(sintomas) / sizeof(sintomas[0]); /*isso aq é pra saber quantos sintomas tem para o for percorrer depois*/
+int menor_gravidade = 4;
+char ocorrencias[30];
+while(1){
+    printf("Digite o(s) sintoma(s): ");
+    fgets(ocorrencias , sizeof(ocorrencias),stdin); 
+
+    ocorrencias[strcspn(ocorrencias, "\n")] = '\0'; /* quebra de linha vira o fim de uma string e isso a seguir vai servir pra fechar o while*/
+
+    if(strlen(ocorrencias) == 0){
+        break; /*espero que kézia não veja isso*/
+    }
+    int sintomas_encontrados = 0;
+    for(int  i = 0; i < numero_de_sintomas; i++){
+        if (strcmp(ocorrencias, sintomas[i].ocorrencias) == 0) {
+
+                printf("Sintoma: %s | Peso: %d\n",
+                       sintomas[i].ocorrencias, sintomas[i].peso);
+
+                if (sintomas[i].peso < menor_gravidade) {
+                    menor_gravidade = sintomas[i].peso; /* o nível de urgencia vai assumir o valor do maior peso dentre os itens listado*/
+                }
+
+                sintomas_encontrados = 1;
+                sintoma_foi_encontrado = 1;
+                break;
+            
+            }
+        }
+        if (sintomas_encontrados == 0){
+            printf("A ocorrencia nao foi encontrada \n");
+        }
+        if (ocorrencias[0] == '\0') {
+            char resposta;
+        if (sintoma_foi_encontrado) {
+            break;                      /* tem sintomas, pode encerrar */
+        }
+        printf("Nenhuma ocorrencia valida. Tentar novamente [s/n]: ");
+        fgets(resposta, sizeof(resposta), stdin);
+        if (resposta == 's' || resposta == 'S') {
+            continue;                   /* volta ao laco de sintomas */
+        }
+        return 0;                       /* desistiu */
+        }
+            
+            
+        return menor_gravidade;
+        }
+    }
+        
+        
+        
+    
+int urgencia(void){
+int risco = verificar_risco();
+if (risco == 0) {
+    printf("Nenhum sintoma informado.\n");
+}
+else if (risco == RISCO_VERMELHO) {
+    printf("Emergencia!\n");
+}
+else if (risco == RISCO_AMARELO) {
+    printf("Urgente!\n");
+}
+else if (risco == RISCO_VERDE) {
+    printf("Pouco urgente!\n");
+}
+else if (risco == RISCO_AZUL) {
+    printf("Nao urgente!\n");
+}
+return risco;
+}
+
 
 int ui_exibir_menu(void) {
     int opcao = -1;
@@ -72,11 +165,10 @@ void ui_fluxo_novo_cadastro(void) {
         }
     }
 
-    printf("Nivel de Risco (1-Vermelho, 2-Amarelo, 3-Verde, 4-Azul): ");
-    if (scanf("%d", &nivel_risco) != 1) {
-        nivel_risco = 0;
-    }
-    ui_limpar_buffer();
+    printf("Nivel de Risco (1-Vermelho, 2-Amarelo, 3-Verde, 4-Azul)\n");
+    nivel_risco = urgencia();
+    printf("Valor do nivel de Risco: %d ", nivel_risco);
+    
 
     int id_gerado = triagem_cadastrar(nome, idade, doc, nivel_risco); /* em estruturas*/
     if (id_gerado != -1) {
