@@ -4,7 +4,7 @@
 #include "../include/estruturas.h"
 #include "../include/paciente.h"
 
-void ui_limpar_buffer(void) {
+void ui_limpar_buffer (void) {
     int lixeiro;
     while ((lixeiro = getchar()) != '\n' && lixeiro != EOF) {
         /*o lixeiro serve pra "comer" o lixo que estiver no buffer, evitnado problemas de leitura*/
@@ -122,8 +122,12 @@ int ui_exibir_menu(void) {
     printf("----------------------------------------\n");
     printf("Escolha uma opcao: ");
 
+    if (scanf("%d", &opcao) == EOF) {
+        return 0; // Fim da entrada: encerra o programa de forma limpa
+    }
+
     if (scanf("%d", &opcao) != 1) {
-        opcao = -1;
+        opcao = -1; // Entrada invalida: exibe "Opcao invalida!" e continua
     }
 
     ui_limpar_buffer();
@@ -131,7 +135,7 @@ int ui_exibir_menu(void) {
     return opcao;
 }
 
-void ui_fluxo_novo_cadastro(void) {
+void ui_fluxo_novo_cadastro (void) {
     char nome[TAM_NOME]; /*esses dois tam tão no define*/
     char doc[TAM_DOC];
     int idade = -1;
@@ -179,7 +183,7 @@ void ui_fluxo_novo_cadastro(void) {
     }
 }
 
-void ui_fluxo_buscar_paciente(void) {
+void ui_fluxo_buscar_paciente (void) {
     int id = -1;
 
     printf("\n--- Buscar Paciente por ID ---\n");
@@ -196,5 +200,3 @@ void ui_fluxo_buscar_paciente(void) {
         printf("Paciente com ID %d nao encontrado.\n", id);
     }
 }
-
-

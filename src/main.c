@@ -8,7 +8,7 @@ int main(void) {
     triagem_inicializar();
 
     do {
-        opcao = ui_exibir_menu();
+        opcao = ui_exibir_menu_principal();
 
         switch (opcao) {
             case 1:
