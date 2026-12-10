@@ -44,9 +44,9 @@ int ui_exibir_menu_principal (void) {
 void ui_fluxo_novo_cadastro (void) {
     char nome[TAM_NOME]; /*esses dois tam tão no define*/
     char doc[TAM_DOC];
-    int idade = -1;
-    int nivel_risco = 0;
-
+    int idade = -1, risco = 0;
+    TipoDocumento tipo_doc = DOC_CPF; // (Cauã): adicionar opcao de escolha entre DOC_CPF e DOC_SUS
+    
     printf("\n--- Novo Cadastro de Paciente ---\n");
 
     printf("Nome completo: ");
@@ -76,12 +76,12 @@ void ui_fluxo_novo_cadastro (void) {
     }
 
     printf("Nivel de Risco (1-Vermelho, 2-Amarelo, 3-Verde, 4-Azul): ");
-    if (scanf("%d", &nivel_risco) != 1) {
-        nivel_risco = 0;
+    if (scanf("%d", &risco) != 1) {
+        risco = 0;
     }
     ui_limpar_buffer();
 
-    int id_gerado = triagem_cadastrar(nome, idade, doc, nivel_risco); /* em estruturas*/
+    int id_gerado = triagem_cadastrar(nome, idade, tipo_doc, doc, risco); /* em estruturas*/
     if (id_gerado != -1) {
         printf("Paciente cadastrado com sucesso! ID gerado: %d\n", id_gerado);
     } else {
@@ -92,6 +92,7 @@ void ui_fluxo_novo_cadastro (void) {
 
 void ui_fluxo_buscar_paciente (void) {
     int id = -1;
+    Paciente encontrado = {0};
 
     printf("\n--- Buscar Paciente por ID ---\n");
     printf("Informe o ID do paciente: ");
@@ -100,9 +101,10 @@ void ui_fluxo_buscar_paciente (void) {
     }
     ui_limpar_buffer();
 
-    int indice = triagem_buscar_por_id(id);
+    int indice = triagem_buscar_por_id(id, &encontrado); 
     if (indice != -1) {
         printf("Paciente encontrado! Posicao interna no registro: %d (ID: %d).\n", indice + 1, id);
+        paciente_exibir_resumo(&encontrado);
     } else {
         printf("Paciente com ID %d nao encontrado.\n", id);
     }
