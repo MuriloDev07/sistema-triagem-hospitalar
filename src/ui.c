@@ -27,8 +27,12 @@ int ui_exibir_menu_principal (void) {
     printf("----------------------------------------\n");
     printf("Escolha uma opcao: ");
 
+    if (scanf("%d", &opcao) == EOF) {
+        return 0; // Fim da entrada: encerra o programa de forma limpa
+    }
+
     if (scanf("%d", &opcao) != 1) {
-        opcao = -1;
+        opcao = -1; // Entrada invalida: exibe "Opcao invalida!" e continua
     }
 
     ui_limpar_buffer();
