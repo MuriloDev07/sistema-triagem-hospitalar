@@ -1,6 +1,11 @@
 .git
+.github
 .gitignore
+.vscode
 build/
 bin/
+data/
 docs/
 README.md
+Dockerfile
+.dockerignore
