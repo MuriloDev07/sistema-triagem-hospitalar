@@ -38,6 +38,15 @@ typedef struct {
     StatusPaciente status;
 } Paciente;
 
+// Avalia um sintoma em texto livre e retorna o NivelRisco correspondente (ou -1 se não reconhecido)
+int paciente_avaliar_sintoma(const char sintoma[]);
+
+// Retorna o nível de risco mais grave entre dois riscos (menor valor numérico do enum)
+int paciente_mais_grave(NivelRisco r1, NivelRisco r2);
+
+// Retorna o sintoma pelo índice (ou NULL caso o índice não seja encontrado)
+const char* paciente_obter_sintoma_por_indice(int indice);
+
 // Valida dados básicos e formato do documento (CPF ou Cartão SUS)
 int paciente_validar_dados(const char nome[], int idade, TipoDocumento tipo_doc, const char doc[], NivelRisco risco);
 
