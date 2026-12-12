@@ -53,16 +53,21 @@ int main(void) {
             case 6:
                 printf("\nTotal de pacientes aguardando na fila: %d\n", triagem_total_aguardando());
                 break;
+            
+            case 7:
+                triagem_listar_historico_atendidos();
+                break;
 
             case 0:
                 printf("\nEncerrando o Sistema de Triagem Hospitalar. Ate logo!\n");
                 break;
-
-            default:
-                printf("\nOpcao invalida! Escolha um numero entre 0 e 6.\n");
+                
+                default:
+                printf("\nOpcao invalida! Escolha um numero entre 0 e 7.\n");
                 break;
-        }
-    } while (opcao != 0);
-
+            }
+        } while (opcao != 0);
+        
+    triagem_destruir();
     return 0;
 }
