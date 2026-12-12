@@ -23,6 +23,7 @@ int ui_exibir_menu_principal (void) {
     printf("[4] Listar todos os pacientes\n");
     printf("[5] Buscar paciente por ID\n");
     printf("[6] Consultar total aguardando na fila\n");
+    printf("[7] Listar histórico de atendidos (ABB)\n");
     printf("[0] Sair do sistema\n");
     printf("----------------------------------------\n");
     printf("Escolha uma opcao: ");

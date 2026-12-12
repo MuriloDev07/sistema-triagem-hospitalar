@@ -27,8 +27,13 @@ int triagem_total_aguardando(void);
 // Retorna o total geral de pacientes registrados no vetor (para controle da UI).
 int triagem_total_cadastrados(void);
 
+// Listar histórico dos pacientes atendidos
+void triagem_listar_historico_atendidos(void);
+
 // Pontes de integração com o módulo de persistência (src/arquivo.c)
 int triagem_salvar_estado(const char caminho[]);
 int triagem_carregar_estado(const char caminho[]);
+
+void triagem_destruir(void);
 
 #endif
