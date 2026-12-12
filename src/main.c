@@ -55,6 +55,7 @@ int main(void) {
                 break;
             
             case 7:
+                printf("\n--- Histórico de Pacientes Atendidos ---\n");
                 triagem_listar_historico_atendidos();
                 break;
 
