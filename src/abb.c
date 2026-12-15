@@ -1,49 +1,60 @@
 #include <stdlib.h>
 #include "../include/abb.h"
-#include "../include/paciente.h"
+#include "../include/atendimento.h"
 
-NoABB* abb_criar_no (Paciente paciente) {
+NoABB* abb_criar_no (Atendimento atendimento) {
     NoABB *novo = malloc(sizeof(NoABB));
     if (novo != NULL) {
-        novo->paciente = paciente;
+        novo->atendimento = atendimento;
         novo->esq = NULL;
         novo->dir = NULL;
     }
     return novo;
 }
 
-NoABB* abb_inserir (NoABB *raiz, Paciente paciente) {
+NoABB* abb_inserir (NoABB *raiz, Atendimento atendimento) {
     if (raiz == NULL) {
-        return abb_criar_no(paciente);
+        return abb_criar_no(atendimento);
     }
 
-    if (paciente.id < raiz->paciente.id) {
-        raiz->esq = abb_inserir(raiz->esq, paciente);
-    } else if (paciente.id > raiz->paciente.id) {
-        raiz->dir = abb_inserir(raiz->dir, paciente);
+    if (atendimento.id_atendimento < raiz->atendimento.id_atendimento) {
+        raiz->esq = abb_inserir(raiz->esq, atendimento);
+    } else if (atendimento.id_atendimento > raiz->atendimento.id_atendimento) {
+        raiz->dir = abb_inserir(raiz->dir, atendimento);
     }
 
     return raiz;
 }
 
-const NoABB* abb_buscar (const NoABB *raiz, int id) {
-    if (raiz == NULL || raiz->paciente.id == id) {
+const NoABB* abb_buscar (const NoABB *raiz, int id_atendimento) {
+    if (raiz == NULL || raiz->atendimento.id_atendimento == id_atendimento) {
         return raiz; 
     }
 
-    if (id < raiz->paciente.id) {
-        return abb_buscar(raiz->esq, id);
+    if (id_atendimento < raiz->atendimento.id_atendimento) {
+        return abb_buscar(raiz->esq, id_atendimento);
     } 
     
-    return abb_buscar(raiz->dir, id);
+    return abb_buscar(raiz->dir, id_atendimento);
 }
 
 void abb_listar_em_ordem (const NoABB *raiz) {
     if (raiz != NULL) {
         abb_listar_em_ordem(raiz->esq);
-        paciente_exibir_resumo(&raiz->paciente);
+        atendimento_exibir_resumo(&raiz->atendimento);
         abb_listar_em_ordem(raiz->dir);
     }
+}
+
+void abb_percorrer_pre_ordem(const NoABB *raiz, CallbackAtendimento callback, void *contexto) {
+    if (raiz == NULL || callback == NULL) return;
+
+    // Pré-Ordem: primeiro processa a raiz atual chamando o ponteiro de função
+    callback(&raiz->atendimento, contexto);
+
+    // Depois percorre recursivamente para esquerda e direita repassando callback e contexto
+    abb_percorrer_pre_ordem(raiz->esq, callback, contexto);
+    abb_percorrer_pre_ordem(raiz->dir, callback, contexto);
 }
 
 void abb_liberar (NoABB *raiz) {
