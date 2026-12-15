@@ -5,6 +5,7 @@
 
 #define TAM_DATA_HORA 20
 #define TAM_SINTOMAS 128
+#define MAX_ATENDIMENTOS 100
 
 typedef enum {
     RISCO_VERMELHO = 1,
@@ -33,5 +34,13 @@ typedef struct {
 void atendimento_obter_data_hora_atual(char destino[], int tam_destino);
 
 void atendimento_exibir_resumo(const Atendimento *atendimento);
+
+int atendimento_avaliar_sintoma(const char sintoma[]);
+
+int atendimento_mais_grave(NivelRisco r1, NivelRisco r2);
+
+const char *atendimento_obter_condicao_por_indice(int indice);
+
+int atendimento_calcular_sintoma_cruzado(const char sintoma[][TAM_SINTOMAS], int qnt_sintomas, int idade);
 
 #endif
