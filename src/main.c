@@ -6,6 +6,7 @@ int main(void) {
     int opcao = -1;
 
     triagem_inicializar();
+    triagem_carregar_estado("data/pacientes.txt", "data/atendimentos.txt");
 
     do {
         opcao = ui_exibir_menu_principal();
@@ -16,6 +17,11 @@ int main(void) {
                 break;
 
             case 2: {
+                ui_fluxo_abrir_atendimento();
+                break;
+            }
+
+            case 3: {
                 int id_chamado = triagem_chamar_proximo();
                 if (id_chamado != -1) {
                     printf("\nChamando atendimento ID %d!\n", id_chamado);
@@ -25,7 +31,7 @@ int main(void) {
                 break;
             }
 
-            case 3: {
+            case 4: {
                 int id_finalizar = -1;
                 printf("\nInforme o ID do atendimento para finalizar atendimento: ");
                 if (scanf("%d", &id_finalizar) != 1) {
@@ -41,30 +47,36 @@ int main(void) {
                 break;
             }
 
-            case 4:
+            case 5:
                 printf("\n--- Lista Geral de Pacientes ---\n");
                 triagem_listar_pacientes();
                 break;
 
-            case 5:
+            case 6:
                 ui_fluxo_buscar_paciente();
                 break;
+            
+            case 7: {
+                triagem_listar_atendimentos_ativos();
+                break;
+            }
 
-            case 6:
+            case 8:
                 printf("\nTotal de pacientes aguardando na fila: %d\n", triagem_total_aguardando());
                 break;
             
-            case 7:
+            case 9:
                 printf("\n--- Histórico de Atendimentos Concluidos ---\n");
                 triagem_listar_historico_atendidos();
                 break;
 
             case 0:
                 printf("\nEncerrando o Sistema de Triagem Hospitalar. Ate logo!\n");
+                triagem_salvar_estado("data/pacientes.txt", "data/atendimentos.txt");
                 break;
                 
                 default:
-                printf("\nOpcao invalida! Escolha um numero entre 0 e 7.\n");
+                printf("\nOpcao invalida! Escolha um numero entre 0 e 9.\n");
                 break;
             }
         } while (opcao != 0);

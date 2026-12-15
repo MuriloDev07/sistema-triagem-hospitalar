@@ -154,7 +154,7 @@ int atendimento_mais_grave(NivelRisco r1, NivelRisco r2) {
     return (r1 < r2) ? r1 : r2;  
 }
 
-const char *atendimento_obter_condicao_por_indice(int indice) {
+const char *atendimento_obter_sintoma_por_indice(int indice) {
     if (indice < 0 || indice >= TOTAL_INDIVIDUAIS) return NULL;
 
     return SINTOMAS_INDIVIDUAIS[indice].sintoma;

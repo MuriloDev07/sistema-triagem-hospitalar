@@ -39,7 +39,7 @@ int atendimento_avaliar_sintoma(const char sintoma[]);
 
 int atendimento_mais_grave(NivelRisco r1, NivelRisco r2);
 
-const char *atendimento_obter_condicao_por_indice(int indice);
+const char *atendimento_obter_sintoma_por_indice(int indice);
 
 int atendimento_calcular_sintoma_cruzado(const char sintoma[][TAM_SINTOMAS], int qnt_sintomas, int idade);
 
