@@ -18,12 +18,12 @@ int ui_exibir_menu_principal (void) {
     printf("     SISTEMA DE TRIAGEM HOSPITALAR      \n");
     printf("========================================\n");
     printf("[1] Cadastrar novo paciente\n");
-    printf("[2] Chamar proximo paciente (Prioridade)\n");
+    printf("[2] Chamar proximo atendimento (Prioridade)\n");
     printf("[3] Finalizar atendimento por ID\n");
     printf("[4] Listar todos os pacientes\n");
     printf("[5] Buscar paciente por ID\n");
     printf("[6] Consultar total aguardando na fila\n");
-    printf("[7] Listar histórico de atendidos (ABB)\n");
+    printf("[7] Listar histórico de atendimentos (ABB)\n");
     printf("[0] Sair do sistema\n");
     printf("----------------------------------------\n");
     printf("Escolha uma opcao: ");
@@ -45,7 +45,7 @@ int ui_exibir_menu_principal (void) {
 void ui_fluxo_novo_cadastro (void) {
     char nome[TAM_NOME]; /*esses dois tam tão no define*/
     char doc[TAM_DOC];
-    int idade = -1, risco = 0;
+    int idade = -1;
     TipoDocumento tipo_doc = DOC_CPF; // (Cauã): adicionar opcao de escolha entre DOC_CPF e DOC_SUS
     
     printf("\n--- Novo Cadastro de Paciente ---\n");
@@ -76,13 +76,7 @@ void ui_fluxo_novo_cadastro (void) {
         }
     }
 
-    printf("Nivel de Risco (1-Vermelho, 2-Amarelo, 3-Verde, 4-Azul): ");
-    if (scanf("%d", &risco) != 1) {
-        risco = 0;
-    }
-    ui_limpar_buffer();
-
-    int id_gerado = triagem_cadastrar(nome, idade, tipo_doc, doc, risco); /* em estruturas*/
+    int id_gerado = triagem_cadastrar(nome, idade, tipo_doc, doc); /* em estruturas*/
     if (id_gerado != -1) {
         printf("Paciente cadastrado com sucesso! ID gerado: %d\n", id_gerado);
     } else {

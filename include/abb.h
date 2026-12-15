@@ -1,25 +1,29 @@
 #ifndef ABB_H
 #define ABB_H
 
-#include "paciente.h"
+#include "atendimento.h"
 
 typedef struct NoABB {
-    Paciente paciente;
+    Atendimento atendimento;
     struct NoABB *esq;
     struct NoABB *dir;
 } NoABB;
 
 // Função auxiliar: Cria o nó para ser utilizado na árvore
-NoABB* abb_criar_no (Paciente paciente);
+NoABB* abb_criar_no (Atendimento atendimento);
 
 // Insere o nó criado na árvore
-NoABB* abb_inserir (NoABB *raiz, Paciente paciente);
+NoABB* abb_inserir (NoABB *raiz, Atendimento atendimento);
 
 // Busca um nó usando o id
 const NoABB* abb_buscar (const NoABB *raiz, int id);
 
 // Lista todos os nós em ordem
 void abb_listar_em_ordem (const NoABB *raiz);
+
+typedef void (*CallbackAtendimento)(const Atendimento *atendimento, void *contexto);
+
+void abb_percorrer_pre_ordem(const NoABB *raiz, CallbackAtendimento callback, void *contexto);
 
 // Libera todos os nós da árvore em Pós-Ordem
 void abb_liberar(NoABB *raiz);
