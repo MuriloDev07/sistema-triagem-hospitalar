@@ -18,7 +18,7 @@ int main(void) {
             case 2: {
                 int id_chamado = triagem_chamar_proximo();
                 if (id_chamado != -1) {
-                    printf("\nChamando paciente ID %d para atendimento!\n", id_chamado);
+                    printf("\nChamando atendimento ID %d!\n", id_chamado);
                 } else {
                     printf("\nNenhum paciente aguardando na fila no momento.\n");
                 }
@@ -27,14 +27,14 @@ int main(void) {
 
             case 3: {
                 int id_finalizar = -1;
-                printf("\nInforme o ID do paciente para finalizar atendimento: ");
+                printf("\nInforme o ID do atendimento para finalizar atendimento: ");
                 if (scanf("%d", &id_finalizar) != 1) {
                     id_finalizar = -1;
                 }
                 ui_limpar_buffer();
 
                 if (triagem_finalizar_atendimento(id_finalizar) == 1) {
-                    printf("Atendimento do paciente ID %d finalizado com sucesso!\n", id_finalizar);
+                    printf("Atendimento ID %d finalizado com sucesso!\n", id_finalizar);
                 } else {
                     printf("Erro: ID %d inexistente ou paciente nao esta em atendimento.\n", id_finalizar);
                 }
@@ -43,7 +43,7 @@ int main(void) {
 
             case 4:
                 printf("\n--- Lista Geral de Pacientes ---\n");
-                triagem_listar_todos();
+                triagem_listar_pacientes();
                 break;
 
             case 5:
@@ -55,7 +55,7 @@ int main(void) {
                 break;
             
             case 7:
-                printf("\n--- Histórico de Pacientes Atendidos ---\n");
+                printf("\n--- Histórico de Atendimentos Concluidos ---\n");
                 triagem_listar_historico_atendidos();
                 break;
 

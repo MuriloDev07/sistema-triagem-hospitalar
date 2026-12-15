@@ -5,28 +5,31 @@
 
 static NoABB *raiz_historico = NULL;
 static Paciente pacientes[MAX_PACIENTES];
-static int total_pacientes = 0, proximo_id = 1;
+static int total_pacientes = 0, proximo_id_paciente = 1;
+
+static Atendimento atendimentos_ativos[MAX_ATENDIMENTOS];
+static int total_atendimentos_ativos = 0, proximo_id_atendimento = 1;
 
 void triagem_inicializar (void) {
     raiz_historico = NULL;
     total_pacientes = 0;
-    proximo_id = 1;
+    proximo_id_paciente = 1;
+    proximo_id_atendimento = 1;
+    total_atendimentos_ativos = 0;
 }
 
-int triagem_cadastrar (const char nome[], int idade, TipoDocumento tipo_doc, const char doc[], NivelRisco risco) {
+int triagem_cadastrar (const char nome[], int idade, TipoDocumento tipo_doc, const char doc[]) {
     if (total_pacientes == MAX_PACIENTES) {
         return -1;
     }
 
-    int resultado = paciente_validar_dados(nome, idade, tipo_doc, doc, risco);
+    int resultado = paciente_validar_dados(nome, idade, tipo_doc, doc);
     if (resultado == 0) {
         return -1;
     }
 
-    pacientes[total_pacientes].id = proximo_id;
+    pacientes[total_pacientes].id = proximo_id_paciente;
     pacientes[total_pacientes].idade = idade;
-    pacientes[total_pacientes].risco = risco;
-    pacientes[total_pacientes].status = STATUS_AGUARDANDO;
     pacientes[total_pacientes].tipo_doc = tipo_doc;
     
     strncpy(pacientes[total_pacientes].nome, nome, TAM_NOME - 1);
@@ -40,19 +43,45 @@ int triagem_cadastrar (const char nome[], int idade, TipoDocumento tipo_doc, con
         pacientes[total_pacientes].doc.cartao_sus[sizeof(pacientes[total_pacientes].doc.cartao_sus) - 1] = '\0';
     }
 
-    int id_gerado = proximo_id;
-    proximo_id++;
+    int id_gerado = proximo_id_paciente;
+    proximo_id_paciente++;
     total_pacientes++;
     
     return id_gerado;
 }
 
+int triagem_abrir_atendimento (int id, const char sintomas[], NivelRisco risco) {
+    if (sintomas == NULL || sintomas[0] == '\0') return -1;
+    if (risco < RISCO_VERMELHO || risco > RISCO_AZUL) return -1;
+    if (total_atendimentos_ativos >= MAX_ATENDIMENTOS) return -1;
+
+    Paciente p;
+    if (triagem_buscar_por_id(id, &p) == -1) return -1;
+
+    Atendimento *novo = &atendimentos_ativos[total_atendimentos_ativos];
+    novo->id_atendimento = proximo_id_atendimento++;
+    novo->id_paciente = id;
+
+    strncpy(novo->nome_paciente, p.nome, TAM_NOME - 1);
+    novo->nome_paciente[TAM_NOME - 1] = '\0';
+
+    strncpy(novo->sintomas, sintomas, TAM_SINTOMAS - 1);
+    novo->sintomas[TAM_SINTOMAS - 1] = '\0';
+
+    atendimento_obter_data_hora_atual(novo->data_hora, TAM_DATA_HORA);
+    novo->risco = risco;
+    novo->status = STATUS_AGUARDANDO;
+
+    total_atendimentos_ativos++;
+    return novo->id_atendimento;
+}
+
 int triagem_chamar_proximo (void) {
     int indice_vencedor = -1;
     
-    for (int i = 0; i < total_pacientes; i++) {
-        if (pacientes[i].status == STATUS_AGUARDANDO) {
-            if (indice_vencedor == -1 || pacientes[i].risco < pacientes[indice_vencedor].risco) {
+    for (int i = 0; i < total_atendimentos_ativos; i++) {
+        if (atendimentos_ativos[i].status == STATUS_AGUARDANDO) {
+            if (indice_vencedor == -1 || atendimentos_ativos[i].risco < atendimentos_ativos[indice_vencedor].risco) {
                 indice_vencedor = i;
             }
         }
@@ -61,33 +90,42 @@ int triagem_chamar_proximo (void) {
         return -1;
     }
     else {
-        pacientes[indice_vencedor].status = STATUS_EM_ATENDIMENTO;
-        return pacientes[indice_vencedor].id;
+        atendimentos_ativos[indice_vencedor].status = STATUS_EM_ATENDIMENTO;
+        return atendimentos_ativos[indice_vencedor].id_atendimento;
     }
 }
 
-int triagem_finalizar_atendimento (int id){
-    int resultado = -1;
-    int indice = triagem_buscar_por_id(id, NULL);
+int triagem_finalizar_atendimento (int id_atendimento){
+    int resultado = -1, indice = -1;
 
-    if (indice != -1 && pacientes[indice].status == STATUS_EM_ATENDIMENTO) {
-        pacientes[indice].status = STATUS_ATENDIDO;
+    for (int i = 0; i < total_atendimentos_ativos; i++) {
+        if (atendimentos_ativos[i].id_atendimento == id_atendimento) {
+            indice = i;
+        }
+    }
+
+    if (indice != -1 && atendimentos_ativos[indice].status == STATUS_EM_ATENDIMENTO) {
+        atendimentos_ativos[indice].status = STATUS_ATENDIDO;
         resultado = 1;
-        raiz_historico = abb_inserir(raiz_historico, pacientes[indice]);
+        raiz_historico = abb_inserir(raiz_historico, atendimentos_ativos[indice]);
     }
     
     return resultado;
 }
 
-int triagem_buscar_por_id (int id, Paciente *destino) {
-    const NoABB *no = abb_buscar(raiz_historico, id);
-    if (no != NULL ) {
-        if (destino != NULL) {
-            *destino = no->paciente;
+void triagem_listar_atendimentos_ativos (void) {
+    for (int i = 0; i < total_atendimentos_ativos; i++) {
+        if (atendimentos_ativos[i].status != STATUS_ATENDIDO) {
+            atendimento_exibir_resumo(&atendimentos_ativos[i]);
         }
-        return no->paciente.id;
     }
+}
 
+void triagem_listar_historico_atendidos (void) {
+    abb_listar_em_ordem(raiz_historico);
+}
+
+int triagem_buscar_por_id (int id, Paciente *destino) {
     int indice_encontrado = -1;
     for (int i = 0; i < total_pacientes; i++) {
         if (pacientes[i].id == id) {
@@ -101,7 +139,7 @@ int triagem_buscar_por_id (int id, Paciente *destino) {
     return indice_encontrado;
 }
 
-void triagem_listar_todos (void) {
+void triagem_listar_pacientes (void) {
     for (int i = 0; i < total_pacientes; i++) {
         paciente_exibir_resumo (&pacientes[i]);
     }
@@ -109,8 +147,8 @@ void triagem_listar_todos (void) {
 
 int triagem_total_aguardando (void) {
     int contador = 0;
-    for (int i = 0; i < total_pacientes; i++){
-        if (pacientes[i].status == STATUS_AGUARDANDO){
+    for (int i = 0; i < total_atendimentos_ativos; i++){
+        if (atendimentos_ativos[i].status == STATUS_AGUARDANDO){
             contador++;
         }
     }
@@ -121,29 +159,24 @@ int triagem_total_cadastrados (void) {
     return total_pacientes;
 }
 
-void triagem_listar_historico_atendidos (void) {
-    abb_listar_em_ordem(raiz_historico);
+int triagem_salvar_estado (const char caminho_pacientes[], const char caminho_atendidos[]) {
+    if (caminho_pacientes == NULL || caminho_pacientes[0] == '\0') return 0;
+    if (caminho_atendidos == NULL || caminho_atendidos[0] == '\0') return 0;
+
+    return arquivo_salvar_dados(caminho_pacientes, pacientes, total_pacientes, proximo_id_paciente);
 }
 
-int triagem_salvar_estado (const char caminho[]) {
-    if (caminho == NULL || caminho[0] == '\0') {
-        return 0;
-    }
-    return arquivo_salvar_dados(caminho, pacientes, total_pacientes, proximo_id);
-}
-
-int triagem_carregar_estado (const char caminho[]) {
-    if (caminho == NULL || caminho[0] == '\0') {
-        return 0;
-    }
+int triagem_carregar_estado (const char caminho_pacientes[], const char caminho_atendidos[]) {
+    if (caminho_pacientes == NULL || caminho_pacientes[0] == '\0') return 0;
+    if (caminho_atendidos == NULL || caminho_atendidos[0] == '\0') return 0;
     
-    int resultado = arquivo_carregar_dados(caminho, pacientes, &total_pacientes, &proximo_id);
+    int resultado = arquivo_carregar_dados(caminho_pacientes, pacientes, &total_pacientes, &proximo_id_paciente);
 
     if (resultado != 1) {
         triagem_inicializar();
         return 0;
     }    
-    if (total_pacientes < 0 || total_pacientes > MAX_PACIENTES || proximo_id < 1) {
+    if (total_pacientes < 0 || total_pacientes > MAX_PACIENTES || proximo_id_paciente < 1) {
         triagem_inicializar();
         return 0;
     }
