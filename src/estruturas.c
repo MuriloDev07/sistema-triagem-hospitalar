@@ -28,6 +28,16 @@ int triagem_cadastrar (const char nome[], int idade, TipoDocumento tipo_doc, con
         return -1;
     }
 
+    for (int i = 0; i < total_pacientes; i++) {
+        if (pacientes[i].tipo_doc == tipo_doc) {
+            const char *doc_existente = (tipo_doc == DOC_CPF) ? pacientes[i].doc.cpf : pacientes[i].doc.cartao_sus;
+            
+            if (strcmp(doc_existente, doc) == 0) {
+                return -1;
+            }
+        }
+    }
+
     pacientes[total_pacientes].id = proximo_id_paciente;
     pacientes[total_pacientes].idade = idade;
     pacientes[total_pacientes].tipo_doc = tipo_doc;
@@ -52,6 +62,7 @@ int triagem_cadastrar (const char nome[], int idade, TipoDocumento tipo_doc, con
 
 int triagem_abrir_atendimento (int id, const char sintomas[], NivelRisco risco) {
     if (sintomas == NULL || sintomas[0] == '\0') return -1;
+    if (strchr(sintomas, ';') != NULL) return -1;
     if (risco < RISCO_VERMELHO || risco > RISCO_AZUL) return -1;
     if (total_atendimentos_ativos >= MAX_ATENDIMENTOS) return -1;
 
@@ -163,20 +174,31 @@ int triagem_salvar_estado (const char caminho_pacientes[], const char caminho_at
     if (caminho_pacientes == NULL || caminho_pacientes[0] == '\0') return 0;
     if (caminho_atendidos == NULL || caminho_atendidos[0] == '\0') return 0;
 
-    return arquivo_salvar_dados(caminho_pacientes, pacientes, total_pacientes, proximo_id_paciente);
+    int resultado_paciente = arquivo_salvar_pacientes(caminho_pacientes, pacientes, total_pacientes, proximo_id_paciente);
+    int resultado_atendimento = arquivo_salvar_atendimentos(caminho_atendidos, atendimentos_ativos, total_atendimentos_ativos, raiz_historico, proximo_id_atendimento);
+
+    return (resultado_paciente == 1 && resultado_atendimento == 1);
 }
 
 int triagem_carregar_estado (const char caminho_pacientes[], const char caminho_atendidos[]) {
     if (caminho_pacientes == NULL || caminho_pacientes[0] == '\0') return 0;
     if (caminho_atendidos == NULL || caminho_atendidos[0] == '\0') return 0;
-    
-    int resultado = arquivo_carregar_dados(caminho_pacientes, pacientes, &total_pacientes, &proximo_id_paciente);
 
-    if (resultado != 1) {
+    triagem_destruir();
+    
+    int resultado_paciente = arquivo_carregar_pacientes(caminho_pacientes, pacientes, &total_pacientes, &proximo_id_paciente);
+    int resultado_atendimento = arquivo_carregar_atendimentos(caminho_atendidos, atendimentos_ativos, &total_atendimentos_ativos, &raiz_historico, &proximo_id_atendimento);
+
+    if (resultado_paciente != 1 || resultado_atendimento != 1) {
         triagem_inicializar();
         return 0;
     }    
     if (total_pacientes < 0 || total_pacientes > MAX_PACIENTES || proximo_id_paciente < 1) {
+        triagem_inicializar();
+        return 0;
+    }
+
+    if (total_atendimentos_ativos < 0 || total_atendimentos_ativos > MAX_ATENDIMENTOS || proximo_id_atendimento < 1) {
         triagem_inicializar();
         return 0;
     }
