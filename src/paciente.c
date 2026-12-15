@@ -1,5 +1,6 @@
 #include "../include/paciente.h"
 #include <stdio.h>
+#include <string.h>
 
 int paciente_validar_dados (const char nome[], int idade, TipoDocumento tipo_doc, const char doc[])
 {
@@ -8,10 +9,17 @@ int paciente_validar_dados (const char nome[], int idade, TipoDocumento tipo_doc
         return 0;
     }
 
+    // Documento não pode ser nulo nem vazio
     if (doc == NULL || doc[0] == '\0') {
         return 0;
     }
 
+    // Bloqueia o delimitador ';' para não corromper a persistência em arquivo
+    if (strchr(nome, ';') != NULL || strchr(doc, ';') != NULL) {
+        return 0;
+    }
+
+    // Tipo do documento só pode ser CPF ou Cartao do SUS
     if (tipo_doc != DOC_CPF && tipo_doc != DOC_SUS) {
         return 0;
     }
@@ -25,9 +33,8 @@ int paciente_validar_dados (const char nome[], int idade, TipoDocumento tipo_doc
 }
 
 
-void paciente_exibir_resumo (const Paciente *paciente)
-{
-    if (paciente == NULL) { return; }
+void paciente_exibir_resumo (const Paciente *paciente) {
+    if (paciente == NULL) return;
 
     const char *rotulo_doc = (paciente->tipo_doc == DOC_SUS) ? "Cartão SUS" : "CPF";
     const char *valor_doc = (paciente->tipo_doc == DOC_SUS) ? paciente->doc.cartao_sus : paciente->doc.cpf;
