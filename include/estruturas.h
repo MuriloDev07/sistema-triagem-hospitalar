@@ -21,6 +21,7 @@ int triagem_finalizar_atendimento(int id);
 void triagem_listar_atendimentos_ativos (void);
 int triagem_total_aguardando(void);
 void triagem_listar_historico_atendidos(void);
+int triagem_desfazer_ultima_acao(void);
 
 // --- Pontes de Persistência em Disco ---
 int triagem_salvar_estado(const char caminho_pacientes[], const char caminho_atendidos[]);

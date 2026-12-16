@@ -28,6 +28,7 @@ int ui_exibir_menu_principal (void) {
     printf("[7] Listar atendimentos ativos (Fila / Em atendimento)\n");
     printf("[8] Consultar total aguardando na fila\n");
     printf("[9] Listar histórico de atendimentos (ABB)\n");
+    printf("[10] Desfazer ultima acao (Pilha)\n");
     printf("[0] Sair do sistema\n");
     printf("----------------------------------------\n");
     printf("Escolha uma opcao: ");

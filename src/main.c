@@ -70,13 +70,23 @@ int main(void) {
                 triagem_listar_historico_atendidos();
                 break;
 
+            case 10: {
+                int id_desfeito = triagem_desfazer_ultima_acao();
+                if (id_desfeito != -1) {
+                    printf("\nUltima operacao do atendimento #%d desfeita com sucesso!\n", id_desfeito);
+                } else {
+                    printf("\nNenhuma operacao recente disponivel para desfazer.\n");
+                }
+                break;
+            }
+
             case 0:
                 printf("\nEncerrando o Sistema de Triagem Hospitalar. Ate logo!\n");
                 triagem_salvar_estado("data/pacientes.txt", "data/atendimentos.txt");
                 break;
                 
                 default:
-                printf("\nOpcao invalida! Escolha um numero entre 0 e 9.\n");
+                printf("\nOpcao invalida! Escolha um numero entre 0 e 10.\n");
                 break;
             }
         } while (opcao != 0);

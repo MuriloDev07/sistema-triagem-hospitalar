@@ -2,6 +2,7 @@
 #include "../include/estruturas.h"
 #include "../include/arquivo.h"
 #include "../include/abb.h"
+#include "../include/pilha.h"
 
 static NoABB *raiz_historico = NULL;
 static Paciente pacientes[MAX_PACIENTES];
@@ -10,7 +11,10 @@ static int total_pacientes = 0, proximo_id_paciente = 1;
 static Atendimento atendimentos_ativos[MAX_ATENDIMENTOS];
 static int total_atendimentos_ativos = 0, proximo_id_atendimento = 1;
 
+static PilhaHistorico historico_operacoes;
+
 void triagem_inicializar (void) {
+    pilha_inicializar(&historico_operacoes);
     raiz_historico = NULL;
     total_pacientes = 0;
     proximo_id_paciente = 1;
@@ -84,6 +88,8 @@ int triagem_abrir_atendimento (int id, const char sintomas[], NivelRisco risco) 
     novo->status = STATUS_AGUARDANDO;
 
     total_atendimentos_ativos++;
+
+    pilha_empilhar(&historico_operacoes, OP_ABRIR_ATENDIMENTO, *novo);
     return novo->id_atendimento;
 }
 
@@ -102,6 +108,7 @@ int triagem_chamar_proximo (void) {
     }
     else {
         atendimentos_ativos[indice_vencedor].status = STATUS_EM_ATENDIMENTO;
+        pilha_empilhar(&historico_operacoes, OP_CHAMAR_PROXIMO, atendimentos_ativos[indice_vencedor]);
         return atendimentos_ativos[indice_vencedor].id_atendimento;
     }
 }
@@ -119,6 +126,7 @@ int triagem_finalizar_atendimento (int id_atendimento){
         atendimentos_ativos[indice].status = STATUS_ATENDIDO;
         resultado = 1;
         raiz_historico = abb_inserir(raiz_historico, atendimentos_ativos[indice]);
+        pilha_empilhar(&historico_operacoes, OP_FINALIZAR_ATENDIMENTO, atendimentos_ativos[indice]);
     }
     
     return resultado;
@@ -134,6 +142,47 @@ void triagem_listar_atendimentos_ativos (void) {
 
 void triagem_listar_historico_atendidos (void) {
     abb_listar_em_ordem(raiz_historico);
+}
+
+int triagem_desfazer_ultima_acao(void) {
+    TipoOperacao operacao;
+    Atendimento dados;
+
+    // 1. Se a pilha estiver vazia, não há o que fazer
+    if (pilha_desempilhar(&historico_operacoes, &operacao, &dados) == 0) return -1;
+
+    // 2. Localiza o atendimento no vetor atendimentos_ativos[]
+    int indice = -1;
+    for (int i = 0; i < total_atendimentos_ativos; i++) {
+        if (atendimentos_ativos[i].id_atendimento == dados.id_atendimento) {
+            indice = i;
+        }
+    }
+    if (indice == -1) return -1;
+
+    // 3. Reverte conforme o tipo da última operação
+    switch (operacao) {
+    case OP_ABRIR_ATENDIMENTO:
+        for (int i = indice; i < total_atendimentos_ativos - 1; i++) {
+            atendimentos_ativos[i] = atendimentos_ativos[i + 1];
+        }
+        total_atendimentos_ativos--;
+        break;
+    
+    case OP_CHAMAR_PROXIMO:
+        atendimentos_ativos[indice].status = STATUS_AGUARDANDO;
+        break;
+    
+    case OP_FINALIZAR_ATENDIMENTO:
+        raiz_historico = abb_remover(raiz_historico, dados.id_atendimento);
+        atendimentos_ativos[indice].status = STATUS_EM_ATENDIMENTO;
+        break;
+
+    default:
+        return -1;
+    }
+
+    return dados.id_atendimento;
 }
 
 int triagem_buscar_por_id (int id, Paciente *destino) {
@@ -185,6 +234,7 @@ int triagem_carregar_estado (const char caminho_pacientes[], const char caminho_
     if (caminho_atendidos == NULL || caminho_atendidos[0] == '\0') return 0;
 
     triagem_destruir();
+    pilha_inicializar(&historico_operacoes);
     
     int resultado_paciente = arquivo_carregar_pacientes(caminho_pacientes, pacientes, &total_pacientes, &proximo_id_paciente);
     int resultado_atendimento = arquivo_carregar_atendimentos(caminho_atendidos, atendimentos_ativos, &total_atendimentos_ativos, &raiz_historico, &proximo_id_atendimento);
@@ -211,4 +261,5 @@ void triagem_destruir(void) {
         abb_liberar(raiz_historico);
         raiz_historico = NULL;
     }
+    pilha_liberar(&historico_operacoes);
 }
