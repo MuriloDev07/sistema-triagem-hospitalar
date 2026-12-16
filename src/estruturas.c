@@ -3,12 +3,14 @@
 #include "../include/arquivo.h"
 #include "../include/abb.h"
 #include "../include/pilha.h"
+#include "../include/fila.h"
 
 static NoABB *raiz_historico = NULL;
 static Paciente pacientes[MAX_PACIENTES];
 static int total_pacientes = 0, proximo_id_paciente = 1;
 
 static Atendimento atendimentos_ativos[MAX_ATENDIMENTOS];
+
 static int total_atendimentos_ativos = 0, proximo_id_atendimento = 1;
 
 static PilhaHistorico historico_operacoes;

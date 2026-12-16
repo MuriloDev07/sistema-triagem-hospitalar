@@ -3,7 +3,7 @@
 
 #include "atendimento.h"
 
-typedef enum {OP_ABRIR_ATENDIMENTO, OP_CHAMAR_PROXIMO,OP_FINALIZAR_ATENDIMENTO} TipoOperacao;
+typedef enum {OP_ABRIR_ATENDIMENTO, OP_CHAMAR_PROXIMO, OP_FINALIZAR_ATENDIMENTO} TipoOperacao;
 
 typedef struct NoHistorico {
     TipoOperacao operacao;
