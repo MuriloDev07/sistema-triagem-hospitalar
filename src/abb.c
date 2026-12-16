@@ -2,6 +2,7 @@
 #include "../include/abb.h"
 #include "../include/atendimento.h"
 
+
 NoABB* abb_criar_no (Atendimento atendimento) {
     NoABB *novo = malloc(sizeof(NoABB));
     if (novo != NULL) {
@@ -22,7 +23,7 @@ NoABB* abb_inserir (NoABB *raiz, Atendimento atendimento) {
     } else if (atendimento.id_atendimento > raiz->atendimento.id_atendimento) {
         raiz->dir = abb_inserir(raiz->dir, atendimento);
     }
-
+    
     return raiz;
 }
 
@@ -44,6 +45,40 @@ void abb_listar_em_ordem (const NoABB *raiz) {
         atendimento_exibir_resumo(&raiz->atendimento);
         abb_listar_em_ordem(raiz->dir);
     }
+}
+
+// Função auxiliar interna para achar o menor nó de uma subárvore
+static NoABB* abb_encontrar_minimo(NoABB *raiz) {
+    NoABB *atual = raiz;
+    while (atual != NULL && atual->esq != NULL) {
+        atual = atual->esq;
+    }
+    return atual;
+}
+
+NoABB* abb_remover(NoABB *raiz, int id_atendimento) {
+    if (raiz == NULL) return NULL;
+    
+    // 1. Navega até encontrar o nó alvo
+    if (id_atendimento < raiz->atendimento.id_atendimento) {
+        raiz->esq = abb_remover(raiz->esq, id_atendimento);
+    } else if (id_atendimento > raiz->atendimento.id_atendimento) {
+        raiz->dir = abb_remover(raiz->dir, id_atendimento);
+    } else {
+        // Caso 1 e Caso 2: sem filho à esquerda ou sem filho à direita (inclui nó folha)
+        if (raiz->esq == NULL || raiz->dir == NULL) {
+            NoABB *temp = (raiz->esq != NULL) ? raiz->esq : raiz->dir;
+            free(raiz);
+            return temp;
+        }
+    
+        // Caso 3: dois filhos -> substitui pelo menor da subárvore direita
+        NoABB *sucessor = abb_encontrar_minimo(raiz->dir);
+        raiz->atendimento = sucessor->atendimento;
+        raiz->dir = abb_remover(raiz->dir, sucessor->atendimento.id_atendimento);
+    }
+
+    return raiz;
 }
 
 void abb_percorrer_pre_ordem(const NoABB *raiz, CallbackAtendimento callback, void *contexto) {

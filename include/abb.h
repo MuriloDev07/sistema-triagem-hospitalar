@@ -21,6 +21,8 @@ const NoABB* abb_buscar (const NoABB *raiz, int id);
 // Lista todos os nós em ordem
 void abb_listar_em_ordem (const NoABB *raiz);
 
+NoABB* abb_remover(NoABB *raiz, int id_atendimento);
+
 typedef void (*CallbackAtendimento)(const Atendimento *atendimento, void *contexto);
 
 void abb_percorrer_pre_ordem(const NoABB *raiz, CallbackAtendimento callback, void *contexto);
