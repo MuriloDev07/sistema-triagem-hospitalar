@@ -43,4 +43,12 @@ const char *atendimento_obter_sintoma_por_indice(int indice);
 
 int atendimento_calcular_sintoma_cruzado(const char sintoma[][TAM_SINTOMAS], int qnt_sintomas, int idade);
 
+// Converte enum para texto legível
+const char *atendimento_risco_para_str(NivelRisco risco);
+const char *atendimento_status_para_str(StatusAtendimento status);
+
+// Converte texto salvo no arquivo de volta para o enum
+NivelRisco atendimento_str_para_risco(const char str[]);
+StatusAtendimento atendimento_str_para_status(const char str[]);
+
 #endif

@@ -6,14 +6,14 @@ static void callback_gravar_atendimento (const Atendimento *atendimento, void *c
     if (atendimento == NULL || contexto == NULL) return;
     FILE *fp = (FILE *)contexto;
 
-    fprintf(fp, "%d;%d;%s;%s;%s;%d;%d\n",
+    fprintf(fp, "%d;%d;%s;%s;%s;%s;%s\n",
         (int)atendimento->id_atendimento,
         (int)atendimento->id_paciente,
         atendimento->nome_paciente,
         atendimento->data_hora,
         atendimento->sintomas,
-        atendimento->risco,
-        atendimento->status);
+        atendimento_risco_para_str(atendimento->risco),
+        atendimento_status_para_str(atendimento->status));
 }
 
 int arquivo_salvar_pacientes (const char caminho[], const Paciente pacientes[], int total_pacientes, int proximo_id) {
@@ -29,11 +29,11 @@ int arquivo_salvar_pacientes (const char caminho[], const Paciente pacientes[], 
     for (int i = 0; i < total_pacientes; i++) {
         const char *doc_str = (pacientes[i]. tipo_doc == DOC_CPF) ? pacientes[i].doc.cpf : pacientes[i].doc.cartao_sus;
 
-        fprintf(fp, "%d;%s;%d;%d;%s\n",
+        fprintf(fp, "%d;%s;%d;%s;%s\n",
             pacientes[i].id,
             pacientes[i].nome,
             pacientes[i].idade,
-            (int)pacientes[i].tipo_doc,
+            paciente_tipo_doc_para_str((int)pacientes[i].tipo_doc),
             doc_str);
     }
     
@@ -59,14 +59,13 @@ int arquivo_carregar_pacientes (const char caminho[], Paciente pacientes[], int 
         // 2. Lê linha por linha até o fim do arquivo
         while (fgets(linha, sizeof(linha), fp) != NULL && *total_pacientes < MAX_PACIENTES) {
             Paciente p = {0};
-            int tipo_int = 0;
-            char doc_buf[TAM_DOC] = {0}; 
+            char tipo_buf[TAM_DOC] = {0}, doc_buf[TAM_DOC] = {0}; 
             
-            int lidos = sscanf(linha, "%d;%99[^;];%d;%d;%19[^\n]",
-            &p.id, p.nome, &p.idade, &tipo_int, doc_buf);
+            int lidos = sscanf(linha, "%d;%99[^;];%d;%15[^;];%19[^\n]",
+            &p.id, p.nome, &p.idade, tipo_buf, doc_buf);
 
             if (lidos == 5) {
-                p.tipo_doc = (TipoDocumento)tipo_int;
+                p.tipo_doc = paciente_str_para_tipo_doc(tipo_buf);
                 if (p.tipo_doc == DOC_CPF) {
                     strncpy(p.doc.cpf, doc_buf, sizeof(p.doc.cpf) - 1);
                 } else {
@@ -116,20 +115,20 @@ int arquivo_carregar_atendimentos (const char caminho[], Atendimento ativos[], i
 
     while (fgets(linha, sizeof(linha), fp) != NULL) {
         Atendimento a ={0};
-        int risco_int = 0, status_int = 0;
+        char risco_buf[32] = {0}, status_buf[32] = {0};
 
-        int lidos = sscanf(linha, "%d;%d;%99[^;];%19[^;];%127[^;];%d;%d",
+        int lidos = sscanf(linha, "%d;%d;%99[^;];%19[^;];%127[^;];%31[^;];%31[^\n]",
                             &a.id_atendimento,
                             &a.id_paciente,
                             a.nome_paciente,
                             a.data_hora,
                             a.sintomas,
-                            &risco_int,
-                            &status_int);
+                            risco_buf,
+                            status_buf);
         
         if (lidos == 7) {
-            a.risco = (NivelRisco)risco_int;
-            a.status = (StatusAtendimento)status_int;
+            a.risco = atendimento_str_para_risco(risco_buf);
+            a.status = atendimento_str_para_status(status_buf);
 
             if (a.status == STATUS_ATENDIDO) {
                 *raiz_historico = abb_inserir(*raiz_historico, a);

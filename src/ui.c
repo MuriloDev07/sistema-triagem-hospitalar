@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 #include "../include/ui.h"
 #include "../include/estruturas.h"
 #include "../include/paciente.h"
@@ -45,6 +46,49 @@ int ui_exibir_menu_principal (void) {
     return opcao;
 }
 
+// --- Funções Auxiliares --- 
+static void ui_remover_espacos (char str[]) {
+    if (str == NULL) return;
+    
+    size_t inicio = 0;
+    while (str[inicio] != '\0' && isspace((unsigned char)str[inicio])) {
+        inicio++;
+    }
+
+    size_t len = strlen(str + inicio);
+    memmove(str, str + inicio, len + 1);
+
+    while (len > 0 && isspace((unsigned char)str[len - 1])) {
+        str[len - 1] = '\0';
+        len--;
+    }
+}
+
+static int ui_ler_entrada (char destino[], int tamanho) {
+    if (fgets(destino, tamanho, stdin) == NULL) {
+        destino[0] = '\0';
+        return 0;
+    }
+    size_t pos = strcspn(destino, "\n");
+    if (destino[pos] == '\n') {
+        destino[pos] = '\0';
+    } else {
+        ui_limpar_buffer();
+    }
+
+    ui_remover_espacos(destino);
+    return 1;
+}
+
+
+static int ui_entrada_valida (const char str[], size_t min_len) {
+    if (str == NULL) return 0;
+    if (strlen(str) < min_len) return 0;
+    if (strchr(str, ';') != NULL) return 0;
+
+    return 1;
+}
+
 void ui_fluxo_novo_cadastro (void) {
     char nome[TAM_NOME]; /*esses dois tam tão no define*/
     char doc[TAM_DOC];
@@ -53,51 +97,58 @@ void ui_fluxo_novo_cadastro (void) {
     
     printf("\n--- Novo Cadastro de Paciente ---\n");
     
-    printf("Nome completo: ");
-    if (fgets(nome, sizeof(nome), stdin) != NULL) {
-        size_t pos = strcspn(nome, "\n");  /*conta quantos caracteres aparecem antes doq tu quer (nesse caso a quebra de linha0*/
-        if (nome[pos] == '\n') {
-            nome[pos] = '\0';
-        } else {
-            ui_limpar_buffer();
+    do {
+        printf("Nome completo: ");
+        if (ui_ler_entrada(nome, sizeof(nome)) == 0) return;
+        if (!ui_entrada_valida(nome, 3)) {
+            printf("Erro: Nome invalido (minimo 3 caracteres e sem ';'). Tente novamente.\n");
         }
-    }
-
-    printf("Idade do paciente:  ");
-    if (scanf("%d", &idade) != 1) {
-        idade = -1;
-    }
-    ui_limpar_buffer();
-
-    printf("Tipo de Documento\n");
-    printf("[1] CPF ou [2] Cartao do SUS: ");
-    if (scanf("%d", &opcao_doc) != 1) {
-        opcao_doc = 0;
-    }
-    ui_limpar_buffer();
+    } while (!ui_entrada_valida(nome, 3));
     
-    if (opcao_doc == 1 || opcao_doc == 2) {
-        tipo_doc = (opcao_doc == 2) ? DOC_SUS : DOC_CPF;
-    } else {
-        printf("Erro: Tipo de documento invalido");
-        return;
-    }
-
-    printf("Documento: ");
-    if (fgets(doc, sizeof(doc), stdin) != NULL) {
-        size_t pos = strcspn(doc, "\n");
-        if (doc[pos] == '\n') {    /* muito curioso os documentos terem a mesma "complexidade" de um nome*/
-            doc[pos] = '\0';
-        } else {
-            ui_limpar_buffer();
+    do {
+        printf("Idade do paciente: ");
+        int lido = scanf("%d", &idade);
+        if (lido == EOF) return;
+        if (lido != 1) {
+            idade = -1;
         }
-    }
+        ui_limpar_buffer();
+        
+        if (idade < 0 || idade > 130) {
+            printf("Erro: Idade invalida. Informe um valor entre 0 e 130.\n");
+        }
+    } while (idade < 0 || idade > 130);
+
+    do {
+        printf("Tipo de Documento ([1] CPF ou [2] Cartao do SUS): ");
+        int lido = scanf("%d", &opcao_doc);
+        if (lido == EOF) return;
+        if (lido != 1) {
+            opcao_doc = 0;
+        }
+        ui_limpar_buffer();
+
+        if (opcao_doc != 1 && opcao_doc != 2) {
+            printf("Erro: Opcao invalida. Digite 1 para CPF ou 2 para Cartao do SUS.\n");
+        }
+    } while (opcao_doc != 1 && opcao_doc != 2);
+    
+    tipo_doc = (opcao_doc == 2) ? DOC_SUS : DOC_CPF;
+    
+    size_t min_doc = (tipo_doc == DOC_CPF) ? 11 : 15;
+    do {
+        printf("Documento (min. %zu caracteres): ", min_doc);
+        if (ui_ler_entrada(doc, sizeof(doc)) == 0) return;
+        
+        if (!ui_entrada_valida(doc, min_doc)) {
+            printf("Erro: Documento invalido (minimo %zu caracteres e sem ';'). Tente novamente.\n", min_doc);
+        }
+    } while (!ui_entrada_valida(doc, min_doc));
 
     int id_gerado = triagem_cadastrar(nome, idade, tipo_doc, doc); /* em estruturas*/
     if (id_gerado != -1) {
         printf("Paciente cadastrado com sucesso! ID gerado: %d\n", id_gerado);
     } else {
-
         printf("Erro: dados invalidos ou capacidade maxima (%d) atingida.\n", MAX_PACIENTES);
     }
 }
@@ -128,11 +179,9 @@ void ui_fluxo_abrir_atendimento (void) {
 
     printf("\nDigite os sintoma um por linha (ou 'fim' para concluir):\n");
     printf("Sintoma 1: ");
-    if (fgets(entrada, sizeof(entrada), stdin) != NULL) {
-        entrada[strcspn(entrada, "\n")] = '\0';
-    } else {
+    if (ui_ler_entrada(entrada, sizeof(entrada)) == 0) {
         entrada[0] = '\0';
-    }
+    } 
 
     while (quantidade < 10 && entrada[0] != '\0' && strcmp(entrada, "fim") != 0) {
         // Valida se o sintoma existe na base de dados antes de aceitar
@@ -152,11 +201,9 @@ void ui_fluxo_abrir_atendimento (void) {
 
         if (quantidade < 10) {
             printf("Sintoma %d (ou 'fim'): ", quantidade + 1);
-            if (fgets(entrada, sizeof(entrada), stdin) != NULL) {
-                entrada[strcspn(entrada, "\n")] = '\0';
-            } else {
+            if (ui_ler_entrada(entrada, sizeof(entrada)) == 0) {
                 entrada[0] = '\0';
-            }
+            } 
         }
     }
 
@@ -169,7 +216,7 @@ void ui_fluxo_abrir_atendimento (void) {
     int id_atendimento = triagem_abrir_atendimento(id_paciente, resumo, (NivelRisco) risco);
 
     if (id_atendimento != -1) {
-        printf("Atendimento #%d aberto com sucesso! Risco calculado: %d\n", id_atendimento, risco);
+        printf("Atendimento #%d aberto com sucesso! Risco calculado: %s\n", id_atendimento, atendimento_risco_para_str((NivelRisco)risco));
     } else {
         printf("Erro ao abrir atendimento (capacidade maxima atingida).\n");
     }

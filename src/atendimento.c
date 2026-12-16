@@ -80,57 +80,10 @@ void atendimento_obter_data_hora_atual(char destino[], int tam_destino) {
 void atendimento_exibir_resumo(const Atendimento *atendimento) {
     if (atendimento == NULL) return;
 
-    const char *texto_risco;
-    const char *texto_status;
-    
-    // Descrição em texto do risco
-    switch (atendimento->risco)
-    {
-    case RISCO_VERMELHO:
-        texto_risco = "Vermelho";
-        break;
-    
-    case RISCO_AMARELO:
-        texto_risco = "Amarelo";
-        break;
-    
-    case RISCO_VERDE:
-        texto_risco = "Verde";
-        break;
-    
-    case RISCO_AZUL:
-        texto_risco = "Azul";
-        break;
-
-    default:
-        texto_risco = "Desconhecido";
-        break;
-    }
-
-    // Descrição em texto do status
-    switch (atendimento->status)
-    {
-    case STATUS_AGUARDANDO:
-        texto_status = "Aguardando";
-        break;
-    
-    case STATUS_EM_ATENDIMENTO:
-        texto_status = "Em atendimento";
-        break;
-    
-    case STATUS_ATENDIDO:
-        texto_status = "Atendido";
-        break;
-
-    default:
-        texto_status = "Desconhecido";
-        break;
-    }
-
     printf("Atendimento #%d (Paciente #%d - %s)\n", atendimento->id_atendimento, atendimento->id_paciente, atendimento->nome_paciente);
     printf("Data/Hora: %s\n", atendimento->data_hora);
     printf("Sintomas: %s\n", atendimento->sintomas);
-    printf("Risco: %s | Status: %s\n", texto_risco, texto_status);
+    printf("Risco: %s | Status: %s\n", atendimento_risco_para_str(atendimento->risco), atendimento_status_para_str(atendimento->status));
     printf("------------------------\n");
 }
 
@@ -187,4 +140,38 @@ int atendimento_calcular_sintoma_cruzado(const char sintomas[][TAM_SINTOMAS], in
         risco_atual--;
     }
     return risco_atual;
+}
+
+const char *atendimento_risco_para_str(NivelRisco risco) {
+    switch (risco) {
+        case RISCO_VERMELHO: return "Vermelho";
+        case RISCO_AMARELO: return "Amarelo";
+        case RISCO_VERDE: return "Verde";
+        case RISCO_AZUL: return "Azul";
+        default: return "Desconhecido";
+    }
+}
+
+const char *atendimento_status_para_str(StatusAtendimento status) {
+    switch (status) {
+        case STATUS_AGUARDANDO: return "Aguardando";
+        case STATUS_EM_ATENDIMENTO: return "Em Atendimento";
+        case STATUS_ATENDIDO: return "Atendido";
+        default: return "Desconhecido";
+    }
+}
+
+NivelRisco atendimento_str_para_risco(const char str[]) {
+    if (str == NULL) return RISCO_AZUL;
+    if (strcmp(str, "Vermelho") == 0) return RISCO_VERMELHO;
+    if (strcmp(str, "Amarelo") == 0) return RISCO_AMARELO;
+    if (strcmp(str, "Verde") == 0) return RISCO_VERDE;
+    return RISCO_AZUL;
+}
+
+StatusAtendimento atendimento_str_para_status(const char str[]) {
+    if (str == NULL) return STATUS_AGUARDANDO;
+    if (strcmp(str, "Em Atendimento") == 0) return STATUS_EM_ATENDIMENTO;
+    if (strcmp(str, "Atendido") == 0)       return STATUS_ATENDIDO;
+    return STATUS_AGUARDANDO;
 }

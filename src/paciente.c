@@ -36,13 +36,27 @@ int paciente_validar_dados (const char nome[], int idade, TipoDocumento tipo_doc
 void paciente_exibir_resumo (const Paciente *paciente) {
     if (paciente == NULL) return;
 
-    const char *rotulo_doc = (paciente->tipo_doc == DOC_SUS) ? "Cartão SUS" : "CPF";
     const char *valor_doc = (paciente->tipo_doc == DOC_SUS) ? paciente->doc.cartao_sus : paciente->doc.cpf;
 
     printf("ID: %d\n", paciente->id);
     printf("Nome: %s\n", paciente->nome);
     printf("Idade: %d\n", paciente->idade);
-    printf("Tipo do Documento: %s\n", rotulo_doc);
+    printf("Tipo do Documento: %s\n", paciente_tipo_doc_para_str(paciente->tipo_doc));
     printf("Documento: %s\n", valor_doc);
     printf("------------------------\n");
+}
+
+const char *paciente_tipo_doc_para_str(TipoDocumento tipo_doc) {
+    switch (tipo_doc) {
+    case DOC_CPF: return "DOC_CPF";
+    case DOC_SUS: return "DOC_SUS";
+    default: return "DOC_DESCONHECIDO";
+    }
+}
+
+TipoDocumento paciente_str_para_tipo_doc(const char str[]) {
+    if (str == NULL) return DOC_CPF;
+    if (strcmp(str, "DOC_CPF") == 0) return DOC_CPF;
+    if (strcmp(str, "DOC_SUS") == 0) return DOC_SUS;
+    return DOC_CPF;
 }

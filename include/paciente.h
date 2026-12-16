@@ -29,4 +29,10 @@ int paciente_validar_dados(const char nome[], int idade, TipoDocumento tipo_doc,
 // Exibe os dados formatados diretamente a partir da struct Paciente
 void paciente_exibir_resumo(const Paciente *paciente);
 
+// Converte enum para texto legível
+const char *paciente_tipo_doc_para_str(TipoDocumento tipo_doc);
+
+// Converte texto salvo no arquivo de volta para o enum
+TipoDocumento paciente_str_para_tipo_doc(const char str[]);
+
 #endif
