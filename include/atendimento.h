@@ -23,6 +23,7 @@ typedef enum {
 typedef struct {
     int id_atendimento;
     int id_paciente;
+    int idade_paciente;
     char nome_paciente[TAM_NOME];
     char data_hora[TAM_DATA_HORA];
     char sintomas[TAM_SINTOMAS];
